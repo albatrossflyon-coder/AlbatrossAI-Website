@@ -1,8 +1,14 @@
-# Albatross AI Website
-
-The public website for Albatross AI — AI automation systems for construction, contractors, and trades businesses.
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0EA5E9,100:7C3AED&height=250&section=header&text=Albatross%20AI&fontSize=75&fontColor=ffffff&animation=fadeIn&fontAlignY=35&desc=AI%20automation%20systems%20for%20construction%2C%20contractors%2C%20and%20trades%20businesses&descAlignY=58&descSize=18&descColor=ffffff" alt="Albatross AI" width="100%"/>
+</p>
 
 **Live**: [albatrossai.online](https://albatrossai.online)
+
+---
+
+## Demo
+
+![Albatross AI site demo](docs/hero-demo.gif)
 
 ---
 
