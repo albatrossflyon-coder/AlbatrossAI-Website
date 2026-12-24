@@ -193,17 +193,33 @@
   }
   var socialToken = localStorage.getItem('aai_social_token') || '';
 
-  // --- Voice (Web Speech API) ---
-  function unlockAudio() {} // no-op — kept for call compatibility
+  // --- Voice (human voice from the chat server; if it fails the text still shows, no robot voice) ---
+  var player = new Audio();
+  var clip = 0;
+  function hush() { clip++; player.pause(); }
+  function unlockAudio() { // Safari only lets a player speak later if it was started by a click
+    player.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    player.play().catch(function () {});
+  }
   function speak(text) {
     if (!voiceOn) return;
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    var clean = text.replace(/\*\*/g, '').replace(/[#*_`]/g, '').slice(0, 500);
-    var utter = new SpeechSynthesisUtterance(clean);
-    utter.rate = 1.0;
-    utter.pitch = 1.0;
-    window.speechSynthesis.speak(utter);
+    hush();
+    var mine = clip;
+    var clean = text.replace(/[#*_`]/g, '');
+    if (clean.length > 500) clean = clean.slice(0, 500).replace(/[^.!?]*$/, '') || clean.slice(0, 500);
+    fetch(API_BASE + '/voice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: clean, social_token: socialToken })
+    })
+    .then(function (r) { if (!r.ok) throw new Error('voice ' + r.status); return r.blob(); })
+    .then(function (b) {
+      if (mine !== clip || !voiceOn) return; // muted, closed or a newer answer came
+      if (player.src.indexOf('blob:') === 0) URL.revokeObjectURL(player.src);
+      player.src = URL.createObjectURL(b);
+      return player.play();
+    })
+    .catch(function (e) { console.warn('[AAI voice]', e.message); });
   }
 
   voiceBtn.classList.add('aai-on');
@@ -212,7 +228,7 @@
     voiceBtn.classList.toggle('aai-on', voiceOn);
     voiceBtn.title = voiceOn ? 'Mute voice' : 'Unmute voice';
     voiceBtn.textContent = voiceOn ? '🔊' : '🔇';
-    if (!voiceOn && window.speechSynthesis) { window.speechSynthesis.cancel(); }
+    if (!voiceOn) hush();
   });
 
   // --- Teaser auto-show after 3s ---
@@ -260,7 +276,7 @@
     window_.classList.remove('aai-open');
     bubble.classList.remove('aai-hidden');
     bubbleLabel.classList.remove('aai-hidden');
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    hush();
   }
 
   bubble.addEventListener('click', openChat);

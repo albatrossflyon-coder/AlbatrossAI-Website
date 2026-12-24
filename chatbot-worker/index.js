@@ -6,6 +6,7 @@ import { ACCESS_PAGE } from './page.js';
 const MAX_TEXT = 2000;
 const CLAIMS_PER_IP = 3;
 const LEADS_PER_IP = 5;
+const VOICE_CLIPS_PER_IP = 40;
 
 const text = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -16,13 +17,13 @@ async function same(a, b) {
   return x.every((v, i) => v === y[i]);
 }
 
-// Adds one to today's counter and says whether it is still within the limit.
-async function underLimit(db, key, limit) {
+// Adds to today's counter and says whether it is still within the limit.
+async function underLimit(db, key, limit, add = 1) {
   const day = new Date().toISOString().slice(0, 10);
   const row = await db
-    .prepare('INSERT INTO counters (key, day, count) VALUES (?, ?, 1) ON CONFLICT (key, day) DO UPDATE SET count = count + 1 RETURNING count')
-    .bind(key, day).first();
-  if (row.count === 1) await db.prepare('DELETE FROM counters WHERE day < ?').bind(day).run();
+    .prepare('INSERT INTO counters (key, day, count) VALUES (?, ?, ?) ON CONFLICT (key, day) DO UPDATE SET count = count + excluded.count RETURNING count')
+    .bind(key, day, add).first();
+  if (row.count === add) await db.prepare('DELETE FROM counters WHERE day < ?').bind(day).run();
   return row.count <= limit;
 }
 
@@ -127,6 +128,30 @@ async function claim(_body, env, ip) {
   return [{ token }];
 }
 
+// Reads text aloud with Rime. Only for visitors who hold a chat token, so nobody else can use up the free speech.
+async function voice(body, env, ip) {
+  const say = text(body.text, 500);
+  const token = text(body.social_token);
+  if (!say) return [{ error: 'empty_message' }, 400];
+  if (!env.RIME_TOKEN) return [{ error: 'voice_off' }, 503];
+  const known = token && ((env.ADMIN_TOKEN && (await same(token, env.ADMIN_TOKEN)))
+    || (await env.DB.prepare('SELECT 1 FROM social_auth WHERE token = ?').bind(token).first()));
+  if (!known) return [{ error: 'no_token' }, 403];
+  if (!(await underLimit(env.DB, `voice:${ip}`, VOICE_CLIPS_PER_IP))
+    || !(await underLimit(env.DB, 'voice-chars', Number(env.DAILY_VOICE_CHARS), say.length))) return [{ error: 'too_many_requests' }, 429];
+  const r = await fetch('https://users.rime.ai/v1/rime-tts', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RIME_TOKEN}`, Accept: 'audio/mp3', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ speaker: env.VOICE_SPEAKER, modelId: env.VOICE_MODEL, lang: 'eng', text: say }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) {
+    console.error('voice failed:', r.status);
+    return [{ error: 'voice_failed' }, 502];
+  }
+  return [r.body];
+}
+
 async function leads(request, env) {
   if (!env.DASHBOARD_PASSWORD) return new Response('No dashboard password is set.', { status: 503 });
   let given = '';
@@ -146,7 +171,7 @@ async function leads(request, env) {
   );
 }
 
-const POSTS = { '/chat': chat, '/lead': lead, '/claim': claim };
+const POSTS = { '/chat': chat, '/lead': lead, '/claim': claim, '/voice': voice };
 
 export default {
   async fetch(request, env) {
@@ -174,6 +199,7 @@ export default {
       let body = {};
       try { body = raw ? JSON.parse(raw) : {}; } catch { return Response.json({ error: 'bad_json' }, { status: 400, headers: cors }); }
       const [data, status = 200] = await handler(body ?? {}, env, request.headers.get('CF-Connecting-IP') || 'unknown');
+      if (data instanceof ReadableStream) return new Response(data, { headers: { ...cors, 'Content-Type': 'audio/mpeg' } });
       return Response.json(data, { status, headers: cors });
     } catch (e) {
       console.error(pathname, e?.message);

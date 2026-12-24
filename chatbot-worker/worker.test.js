@@ -83,6 +83,28 @@ test('limits: claims per address, long message, bad body', async () => {
   assert.equal((await call('/chat', { body: null })).status, 400);
 });
 
+test('voice: token needed, daily limit, sends our voice, hides a failure', async () => {
+  Object.assign(env, { RIME_TOKEN: 'r', VOICE_MODEL: 'm', VOICE_SPEAKER: 's', DAILY_VOICE_CHARS: '10' });
+  const real = globalThis.fetch;
+  const asked = [];
+  let status = 200;
+  globalThis.fetch = async (url, init) => { asked.push(JSON.parse(init.body)); return new Response('mp3', { status }); };
+  try {
+    const say = (social_token) => call('/voice', { body: { text: 'hello', social_token } });
+    assert.equal((await say('nope')).status, 403);
+    assert.equal(asked.length, 0);
+    const ok = await say('test-admin');
+    assert.equal(ok.headers.get('Content-Type'), 'audio/mpeg');
+    assert.equal(ok.headers.get('Access-Control-Allow-Origin'), SITE);
+    assert.equal(await ok.text(), 'mp3');
+    assert.deepEqual(asked[0], { speaker: 's', modelId: 'm', lang: 'eng', text: 'hello' });
+    status = 401;
+    assert.equal((await say('test-admin')).status, 502);
+    assert.equal((await say('test-admin')).status, 429);
+    assert.equal(asked.length, 2);
+  } finally { globalThis.fetch = real; }
+});
+
 test('material calculator matches the old server', () => {
   assert.match(calculate('roofing for 2,000 sq ft'), /"squares":20,"shingle_bundles":66/);
   assert.equal(calculate('a 10 by 12 deck'), null);
