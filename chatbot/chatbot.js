@@ -7,7 +7,7 @@
   })();
 
   var CLIENT_ID = script.getAttribute('data-client-id') || 'default';
-  var API_BASE  = script.getAttribute('data-api') || 'https://albatross-builder-buddy.fly.dev';
+  var API_BASE  = script.getAttribute('data-api') || 'https://builder-buddy.albatrossai.workers.dev';
   var BOT_NAME  = script.getAttribute('data-name') || 'Builder Buddy';
   var BOT_COLOR = script.getAttribute('data-color') || '#00ff88';
 
@@ -260,7 +260,7 @@
     window_.classList.remove('aai-open');
     bubble.classList.remove('aai-hidden');
     bubbleLabel.classList.remove('aai-hidden');
-    if (aaiAudio) { aaiAudio.pause(); aaiAudio = null; }
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
   bubble.addEventListener('click', openChat);

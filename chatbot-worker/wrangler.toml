@@ -1,0 +1,24 @@
+# Deploy: npx wrangler d1 execute builder-buddy --remote --file schema.sql && npx wrangler deploy
+# Set once with "npx wrangler secret put NAME": DASHBOARD_PASSWORD (leads page), ADMIN_TOKEN (unlimited chat for Chris).
+name = "builder-buddy"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "builder-buddy"
+database_id = "ae2c8d94-af0f-436d-b7b2-6b47db36bde3"
+
+[vars]
+# Workers AI is free up to 10,000 units a day, then it errors. It never bills on the free plan.
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+DAILY_CHAT_LIMIT = "200"
+SOCIAL_QUERY_LIMIT = "5"
+FREE_QUERY_LIMIT = "0"
+ALLOWED_ORIGINS = "https://albatrossai.online,https://www.albatrossai.online"
+
+[observability]
+enabled = true

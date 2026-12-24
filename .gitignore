@@ -5,3 +5,8 @@ desktop.ini
 .env
 chatbot/.env
 awesome-design-md/
+
+chatbot/leads.db
+__pycache__/
+.wrangler/
+node_modules/
