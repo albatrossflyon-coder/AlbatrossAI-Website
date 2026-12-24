@@ -107,5 +107,12 @@ test('voice: token needed, daily limit, sends our voice, hides a failure', async
 
 test('material calculator matches the old server', () => {
   assert.match(calculate('roofing for 2,000 sq ft'), /"squares":20,"shingle_bundles":66/);
-  assert.equal(calculate('a 10 by 12 deck'), null);
+  assert.equal(calculate('a 10 by 12 patio'), null);
+});
+
+test('deck prices are worked out by code, and lumber sizes are not decks', () => {
+  for (const q of ['How much for a 12x16 deck?', "cost of a 12' x 16' deck", '12 by 16 deck price', '12 ft x 16 ft deck with 2x6 boards', 'deck with 2x6 boards, 12x16', '192 square feet of deck']) {
+    assert.match(calculate(q), /192 sqft.*\$4,800 to \$8,640.*\$8,640 to \$14,400/, q);
+  }
+  for (const q of ['are 2x6 deck boards ok?', 'deck with 6x6 posts', 'how much is a deck?']) assert.equal(calculate(q), null, q);
 });

@@ -27,8 +27,21 @@ async function underLimit(db, key, limit, add = 1) {
   return row.count <= limit;
 }
 
+// The AI gets this multiplication wrong, so the dollars are worked out here. Prices match COSTS in prompt.js.
+// Sides under 6 ft are lumber sizes (2x6, 4x8), not a deck.
+function deckCost(m) {
+  const sides = [...m.matchAll(/(\d+(?:\.\d+)?)\s*(?:'|ft\.?|feet|foot)?\s*(?:x|by)\s*(\d+(?:\.\d+)?)/g)]
+    .map((s) => [Number(s[1]), Number(s[2])]).find(([a, b]) => Math.min(a, b) >= 6 && a * b >= 64);
+  const sqft = m.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft|square f(?:ee|oo)t)/);
+  const area = sides ? sides[0] * sides[1] : sqft ? parseFloat(sqft[1].replace(/,/g, '')) : 0;
+  if (!area) return null;
+  const usd = (rate) => `$${Math.round(area * rate).toLocaleString('en-US')}`;
+  return `[Deck calculator result for ${area} sqft, labor and materials: ground-level ${usd(25)} to ${usd(45)}; elevated ${usd(45)} to ${usd(75)}. If you give a price, use these exact dollars.]`;
+}
+
 export function calculate(message) {
   const m = message.toLowerCase();
+  if (/\b(?:deck|platform)s?\b/.test(m)) return deckCost(m);
   const kind = ['roofing', 'flooring', 'drywall', 'concrete', 'framing'].find((k) => m.includes(k));
   const num = m.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft|square f(?:ee|oo)t)/);
   if (!kind || !num) return null;
