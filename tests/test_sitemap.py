@@ -16,8 +16,20 @@ def parse_sitemap():
     return urls, seen
 
 
+NOINDEX_RE = re.compile(
+    r'<meta\s+name=["\']robots["\']\s+content=["\'][^"\']*noindex',
+    re.IGNORECASE,
+)
+
+
+def is_noindex(path):
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return bool(NOINDEX_RE.search(text))
+
+
 def html_page_paths():
-    return {p.name for p in ROOT.glob("*.html")}
+    """Pages a search engine may index. noindex pages must stay out of the sitemap."""
+    return {p.name for p in ROOT.glob("*.html") if not is_noindex(p)}
 
 
 def sitemap_to_page_paths(locs):
@@ -53,6 +65,14 @@ def test_no_duplicate_entries():
     assert len(urls) == len(seen), "sitemap.xml lists the same URL more than once"
 
 
+def test_noindex_pages_not_in_sitemap():
+    urls, _ = parse_sitemap()
+    listed = sitemap_to_page_paths(urls)
+    hidden = {p.name for p in ROOT.glob("*.html") if is_noindex(p)}
+    overlap = listed & hidden
+    assert not overlap, f"noindex pages listed in sitemap.xml: {sorted(overlap)}"
+
+
 def test_robots_points_at_sitemap():
     robots = (ROOT / "robots.txt").read_text()
     m = re.search(r"^Sitemap:\s*(\S+)$", robots, re.MULTILINE)
@@ -67,6 +87,7 @@ def main():
         test_html_pages_in_sitemap,
         test_sitemap_lists_only_existing_pages,
         test_no_duplicate_entries,
+        test_noindex_pages_not_in_sitemap,
         test_robots_points_at_sitemap,
     ]
     failed = 0
