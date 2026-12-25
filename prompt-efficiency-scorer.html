@@ -83,7 +83,7 @@
       <div id="results" style="display: none; text-align: center; margin-top: 2rem;">
         <p>Overall Efficiency Score:</p>
         <div class="overall-score" id="overallScore">0/100</div>
-        
+
         <div class="score-grid" id="scoreGrid" style="display: grid;">
           <div class="score-item">
             <div class="score-label">Clarity</div>
@@ -105,11 +105,25 @@
   <script>
     function scorePrompt() {
       const prompt = document.getElementById('promptInput').value;
-      if (!prompt) return;
+      const resultsDiv = document.getElementById('results');
+      const overallScore = document.getElementById('overallScore');
+      const clarityScore = document.getElementById('clarityScore');
+      const contextScore = document.getElementById('contextScore');
+      const constraintsScore = document.getElementById('constraintsScore');
+
+      if (!prompt) {
+        // Handle empty prompt
+        overallScore.innerText = '0/100';
+        clarityScore.innerText = '0%';
+        contextScore.innerText = '0%';
+        constraintsScore.innerText = '0%';
+        resultsDiv.style.display = 'block';
+        return;
+      }
 
       const length = prompt.length;
       const wordCount = prompt.split(/\s+/).length;
-      
+
       // Rough heuristic scoring
       let clarity = Math.min(100, (wordCount / 50) * 100);
       let context = prompt.toLowerCase().includes('context') || prompt.toLowerCase().includes('background') ? 90 : 40;
@@ -123,12 +137,12 @@
 
       const overall = Math.round((clarity + context + constraints) / 3);
 
-      document.getElementById('overallScore').innerText = overall + '/100';
-      document.getElementById('clarityScore').innerText = Math.round(clarity) + '%';
-      document.getElementById('contextScore').innerText = context + '%';
-      document.getElementById('constraintsScore').innerText = constraints + '%';
-      
-      document.getElementById('results').style.display = 'block';
+      overallScore.innerText = overall + '/100';
+      clarityScore.innerText = Math.round(clarity) + '%';
+      contextScore.innerText = context + '%';
+      constraintsScore.innerText = constraints + '%';
+
+      resultsDiv.style.display = 'block';
     }
   </script>
 

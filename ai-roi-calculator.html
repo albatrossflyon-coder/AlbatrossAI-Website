@@ -93,16 +93,43 @@
 
   <script>
     function calculateROI() {
-      const hours = parseFloat(document.getElementById('hours').value);
-      const rate = parseFloat(document.getElementById('rate').value);
-      const cost = parseFloat(document.getElementById('cost').value);
-      
+      let hours = parseFloat(document.getElementById('hours').value);
+      let rate = parseFloat(document.getElementById('rate').value);
+      let cost = parseFloat(document.getElementById('cost').value);
+      const resultValue = document.getElementById('resultValue');
+      const roiText = document.getElementById('roiText');
+
+      // Handle NaN - default to 0
+      if (isNaN(hours)) {
+        hours = 0;
+        document.getElementById('hours').value = 0;
+      }
+      if (isNaN(rate)) {
+        rate = 0;
+        document.getElementById('rate').value = 0;
+      }
+      if (isNaN(cost)) {
+        cost = 0;
+        document.getElementById('cost').value = 0;
+      }
+
+      // Ensure non-negative
+      hours = Math.max(0, hours);
+      rate = Math.max(0, rate);
+      cost = Math.max(0, cost);
+
       const humanCost = hours * rate;
       const savings = humanCost - cost;
-      const roi = (savings / cost) * 100;
 
-      document.getElementById('resultValue').innerText = '$' + savings.toFixed(2);
-      document.getElementById('roiText').innerText = 'ROI: ' + roi.toFixed(0) + '%';
+      resultValue.innerText = '$' + savings.toFixed(2);
+      if (cost === 0) {
+        // No AI cost: ROI is unbounded when there are savings, and 0 otherwise.
+        roiText.innerText = savings > 0 ? 'ROI: no cost entered' : 'ROI: 0%';
+      } else {
+        const roiValue = (savings / cost) * 100;
+        roiText.innerText = 'ROI: ' + roiValue.toFixed(0) + '%';
+      }
+
       document.getElementById('resultBox').style.display = 'block';
     }
   </script>

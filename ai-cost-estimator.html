@@ -98,9 +98,29 @@
   <script>
     function calculateCost() {
       const model = document.getElementById('model').value;
-      const tokens = parseFloat(document.getElementById('tokens').value);
-      const agents = parseInt(document.getElementById('agents').value);
-      
+      const tokensInput = document.getElementById('tokens');
+      const agentsInput = document.getElementById('agents');
+      const resultValue = document.getElementById('resultValue');
+      const resultBox = document.getElementById('resultBox');
+
+      let tokens = parseFloat(tokensInput.value);
+      let agents = parseInt(agentsInput.value);
+
+      // Handle NaN or empty tokens - default to 0
+      if (isNaN(tokens)) {
+        tokens = 0;
+        tokensInput.value = 0;
+      }
+      // Handle NaN or empty agents - default to 0
+      if (isNaN(agents)) {
+        agents = 0;
+        agentsInput.value = 0;
+      }
+
+      // Ensure non-negative
+      tokens = Math.max(0, tokens);
+      agents = Math.max(0, agents);
+
       let rate = 0;
       if (model === 'sonnet') rate = 15;
       if (model === 'opus') rate = 75;
@@ -111,8 +131,8 @@
       const infrastructureCost = agents * 10; // Nominal $10 per agent for infra
       const total = tokenCost + infrastructureCost;
 
-      document.getElementById('resultValue').innerText = '$' + total.toFixed(2);
-      document.getElementById('resultBox').style.display = 'block';
+      resultValue.innerText = '$' + total.toFixed(2);
+      resultBox.style.display = 'block';
     }
   </script>
 
