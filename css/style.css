@@ -842,3 +842,91 @@ body {
   .pricing-featured:hover { transform: translateY(-4px); }
   .addons-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* CONTRACTOR FOLLOW UP PAGE (card 1724) */
+.contractors-page .short-lines {
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.contractors-page .short-lines li {
+  padding-left: 1.1rem;
+  position: relative;
+}
+.contractors-page .short-lines li::before {
+  content: '-';
+  position: absolute;
+  left: 0;
+  color: var(--blue);
+  font-weight: 700;
+}
+.contractors-page .ask {
+  max-width: 640px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.25rem;
+}
+.contractors-page .ask label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.contractors-page .ask input:not([type=checkbox]),
+.contractors-page .ask textarea {
+  width: 100%;
+  padding: 0.8rem;
+  font: inherit;
+  color: #fff;
+  background: #0d0d1a;
+  border: 1px solid #5a5a80;
+  border-radius: 8px;
+}
+.contractors-page .ask input[type=checkbox] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.contractors-page .ask :focus-visible {
+  outline: 3px solid #22d3ee;
+  outline-offset: 2px;
+}
+.contractors-page .ask pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #0d0d1a;
+  padding: 1rem;
+  border-radius: 8px;
+}
+.contractors-page .example-day {
+  max-width: 760px;
+  margin: 1.5rem auto 0;
+}
+.contractors-page .example-day h3 {
+  margin-top: 1rem;
+}
+.contractors-page .example-day ul {
+  margin: 0.5rem 0 1rem 1.25rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.contractors-page .example-note {
+  color: var(--blue);
+  font-weight: 700;
+}
+.contractors-page .pricing-grid.pricing-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.contractors-page .pricing-price {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  line-height: 1.35;
+}
+
+@media (max-width: 768px) {
+  .contractors-page .navbar { padding: 1rem; flex-wrap: wrap; gap: 0.75rem; }
+  .contractors-page .hero { padding: 3rem 1rem; }
+  .contractors-page .about { padding: 3rem 1rem; }
+  .contractors-page .pricing { padding: 3rem 1rem; }
+}
