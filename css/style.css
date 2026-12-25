@@ -677,6 +677,8 @@ body {
   cursor: pointer;
   transition: color 0.2s;
 }
+.footer-links a { color: var(--text); margin: 0 0.6rem; }
+.footer-links a:hover { color: var(--white); }
 .footer-email:hover { color: var(--white); }
 
 /* SCROLL FADE-IN */
