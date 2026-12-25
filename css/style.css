@@ -63,6 +63,7 @@ body {
 
 /* BUTTONS */
 .btn-primary {
+  min-height: 44px;
   display: inline-block;
   padding: 0.75rem 2rem;
   background: var(--gradient);
@@ -91,6 +92,7 @@ body {
 .btn-primary:hover { transform: translateY(-2px); }
 
 .btn-secondary {
+  min-height: 44px;
   display: inline-block;
   padding: 0.75rem 2rem;
   background: var(--grey-dark);
@@ -116,6 +118,13 @@ body {
   opacity: 0.6;
 }
 .btn-secondary:hover { transform: translateY(-2px); }
+
+/* Keyboard focus ring: top-level selectors so they match the button itself. */
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
 
 /* NAVBAR */
 .navbar {
@@ -206,7 +215,7 @@ body {
   border: none;
   border-radius: 8px;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1rem;
   cursor: pointer;
   position: relative;
   z-index: 0;
@@ -658,12 +667,12 @@ body {
   object-fit: contain;
   border-radius: 4px;
 }
-.footer p { font-size: 0.85rem; color: #666; margin-top: 0.3rem; }
+.footer p { font-size: 0.9rem; color: var(--text); margin-top: 0.3rem; }
 .footer-email {
   background: none;
   border: none;
   color: var(--blue);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-family: inherit;
   cursor: pointer;
   transition: color 0.2s;
@@ -724,7 +733,7 @@ body {
 .pricing-featured:hover { transform: scale(1.04) translateY(-4px); }
 
 .pricing-badge {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -796,7 +805,7 @@ body {
   border: 1px solid rgba(0,170,255,0.15);
   border-radius: 8px;
   padding: 0.6rem 1rem;
-  font-size: 0.88rem;
+  font-size: 1rem;
   color: var(--text);
 }
 
