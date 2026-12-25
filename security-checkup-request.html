@@ -9,6 +9,16 @@
   <meta name="robots" content="noindex" />
 
   <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .ask { max-width: 640px; margin: 0 auto; display: grid; gap: 1.25rem; }
+    .ask label, .ask legend { display: block; font-weight: 700; margin-bottom: .4rem; }
+    .ask fieldset { border: 0; padding: 0; margin: 0; }
+    .ask input:not([type=radio]):not([type=checkbox]), .ask textarea { width: 100%; padding: .8rem; font: inherit; color: #fff; background: #0d0d1a; border: 1px solid #5a5a80; border-radius: 8px; }
+    .ask .pick { display: flex; gap: .6rem; align-items: center; font-weight: 400; min-height: 44px; margin: 0; }
+    .ask .pick input { width: 20px; height: 20px; flex: none; }
+    .ask :focus-visible { outline: 3px solid #22d3ee; outline-offset: 2px; }
+    .ask pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0d0d1a; padding: 1rem; border-radius: 8px; }
+  </style>
 </head>
 <body>
 
@@ -32,10 +42,7 @@
     <div class="hero-content">
       <h1>Request a Security Checkup</h1>
       <p>Tell us what you want checked. We reply with a price and the time we need before any work starts.</p>
-      <div class="hero-buttons">
-        <a class="btn-primary" href="https://mail.google.com/mail/?view=cm&amp;to=albatrossaionline@gmail.com" target="_blank" rel="noopener">Email us</a>
-        <a class="btn-secondary" href="index.html#contact">Contact page</a>
-      </div>
+      <div class="hero-buttons"><a class="btn-primary" href="#ask">Write to us</a></div>
     </div>
   </section>
 
@@ -64,6 +71,32 @@
     </div>
   </section>
 
+  <!-- FORM -->
+  <section class="about" id="ask">
+    <div class="container">
+      <form class="ask" id="ask-form">
+        <p><strong>Never send a password or a key.</strong> We do not need one.</p>
+        <div><label for="name">Your name</label><input id="name" autocomplete="name" maxlength="100" required /></div>
+        <div><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="200" required /></div>
+        <div><label for="app">What does the app do?</label><textarea id="app" rows="3" maxlength="800" required></textarea></div>
+        <fieldset>
+          <legend>Where is the code?</legend>
+          <label class="pick"><input type="radio" name="where" value="link" checked /> At a public link</label>
+          <label class="pick"><input type="radio" name="where" value="later" /> I will send it later</label>
+        </fieldset>
+        <div id="link-row"><label for="link">The link</label><input id="link" type="url" placeholder="https://" maxlength="300" required /></div>
+        <div><label for="language">Which language or tool was it built with? (if you know)</label><input id="language" maxlength="100" /></div>
+        <label class="pick"><input id="mine" type="checkbox" required /> This code is mine, or I have permission to have it checked.</label>
+        <button class="btn-primary" type="submit">Open my email with this text</button>
+        <div id="after" hidden>
+          <p>Your email program should be open now with the text filled in. Press send there. If nothing opened, copy this and send it to <strong>albatrossaionline@gmail.com</strong>:</p>
+          <pre id="text"></pre>
+          <button class="btn-secondary" type="button" id="copy">Copy the text</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
   <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
@@ -79,5 +112,33 @@
     </div>
   </footer>
 
+  <script>
+    const el = (id) => document.getElementById(id), form = el('ask-form');
+    const where = () => form.querySelector('[name=where]:checked').value;
+    form.addEventListener('change', () => {
+      const link = where() === 'link';
+      el('link-row').hidden = !link;
+      el('link').required = link;
+      el('link').disabled = !link;
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = [
+        'Name: ' + el('name').value,
+        'Email: ' + el('email').value,
+        'What the app does: ' + el('app').value,
+        'Code: ' + (where() === 'link' ? el('link').value : 'I will send it later'),
+        'Built with: ' + (el('language').value || 'not sure'),
+        'The code is mine or I have permission: yes',
+      ].join('\n');
+      el('text').textContent = text;
+      el('after').hidden = false;
+      location.href = 'mailto:albatrossaionline@gmail.com?subject=' + encodeURIComponent('Security checkup request') + '&body=' + encodeURIComponent(text);
+    });
+    el('copy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(el('text').textContent); el('copy').textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(el('text')); }
+    });
+  </script>
 </body>
 </html>
