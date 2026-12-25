@@ -223,55 +223,38 @@ test('Prompt: constraint keywords -> constraintsScore 85%', () => {
    AI Cost Estimator
    ═══════════════════════════════════════════════════════ */
 
-const COST_IDS = ['model','tokens','agents','resultValue','resultBox'];
+const COST_IDS = ['model','tokensIn','tokensOut','agents','resultValue','resultBox'];
 
-test('Cost: empty tokens/agents -> $0.00', () => {
+function costIs(model, tokensIn, tokensOut, agents, want) {
   runPageDirect('calculateCost', 'ai-cost-estimator.html', COST_IDS,
-    [['model','sonnet'],['tokens',''],['agents','']], {},
-    (els) => {
-      assert.strictEqual(els.resultValue.innerText, '$0.00');
-    }
-  );
-});
+    [['model',model],['tokensIn',tokensIn],['tokensOut',tokensOut],['agents',agents]], {},
+    (els) => assert.strictEqual(els.resultValue.innerText, want));
+}
 
-test('Cost: normal values (sonnet, 1000 tokens, 2 agents) -> $1520.00', () => {
-  runPageDirect('calculateCost', 'ai-cost-estimator.html', COST_IDS,
-    [['model','sonnet'],['tokens','1000'],['agents','2']], {},
-    (els) => {
-      // 1000*15 + 2*10 = 15000+20 = 15020
-      assert.strictEqual(els.resultValue.innerText, '$15020.00');
-    }
-  );
-});
-
-test('Cost: letters in number box -> $0.00', () => {
-  runPageDirect('calculateCost', 'ai-cost-estimator.html', COST_IDS,
-    [['model','sonnet'],['tokens','abc'],['agents','xyz']], {},
-    (els) => {
-      assert.strictEqual(els.resultValue.innerText, '$0.00');
-    }
-  );
-});
-
-test('Cost: gpt4o-mini rate 0.15 (500 tokens, 0 agents) -> $75.00', () => {
-  runPageDirect('calculateCost', 'ai-cost-estimator.html', COST_IDS,
-    [['model','gpt4o-mini'],['tokens','500'],['agents','0']], {},
-    (els) => {
-      assert.strictEqual(els.resultValue.innerText, '$75.00');
-    }
-  );
-});
+test('Cost: empty boxes -> $0.00', () => costIs('sonnet', '', '', '', '$0.00'));
+test('Cost: letters in number boxes -> $0.00', () => costIs('sonnet', 'abc', 'abc', 'xyz', '$0.00'));
+test('Cost: below zero counts as 0', () => costIs('sonnet', '-5', '-5', '-2', '$0.00'));
+// 3*2 + 1*10 + 2*10 = 36
+test('Cost: sent and written tokens have their own price', () => costIs('sonnet', '3', '1', '2', '$36.00'));
+// 500*0.10 + 100*0.50 = 100
+test('Cost: a cheap model with cents', () => costIs('luna', '500', '100', '0', '$100.00'));
 
 test('Cost: huge values -> no NaN', () => {
   runPageDirect('calculateCost', 'ai-cost-estimator.html', COST_IDS,
-    [['model','opus'],['tokens','999999999999'],['agents','999999']], {},
-    (els) => {
-      assert(!els.resultValue.innerText.includes('NaN'));
-      assert(!els.resultValue.innerText.includes('Infinity'));
-    }
-  );
+    [['model','opus'],['tokensIn','999999999999'],['tokensOut','999999999999'],['agents','999999']], {},
+    (els) => assert(!/NaN|Infinity/.test(els.resultValue.innerText)));
 });
 
+test('Cost: the price shown for every model is the price used', () => {
+  const html = fs.readFileSync('ai-cost-estimator.html', 'utf8');
+  const rows = [...html.matchAll(/<option value="(\w+)"[^>]*>[^<]*\(\$([\d.]+) in, \$([\d.]+) out/g)];
+  assert(rows.length > 0);
+  assert.strictEqual(rows.length, (html.match(/<option /g) || []).length);
+  rows.forEach(([, model, sent, written]) => {
+    costIs(model, '1', '0', '0', '$' + Number(sent).toFixed(2));
+    costIs(model, '0', '1', '0', '$' + Number(written).toFixed(2));
+  });
+});
 
 function testNoNaNInfinityInAllFiles() {
   const files = [

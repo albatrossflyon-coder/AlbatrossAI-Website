@@ -71,15 +71,22 @@
       <div class="form-group">
         <label for="model">Primary Model</label>
         <select id="model">
-          <option value="sonnet">Claude 3.5 Sonnet ($15/1M tokens)</option>
-          <option value="opus">Claude 3 Opus ($75/1M tokens)</option>
-          <option value="gpt4o">GPT-4o ($15/1M tokens)</option>
-          <option value="gpt4o-mini">GPT-4o mini ($0.15/1M tokens)</option>
+          <option value="opus">Claude Opus 5.6 ($4 in, $20 out per 1M tokens)</option>
+          <option value="sonnet" selected>Claude Sonnet 5.6 ($2 in, $10 out per 1M tokens)</option>
+          <option value="haiku">Claude Haiku 5.5 ($0.10 in, $0.50 out per 1M tokens)</option>
+          <option value="astra">GPT-6.3 Astra ($8 in, $40 out per 1M tokens)</option>
+          <option value="sol">GPT-6.2 Sol ($2 in, $10 out per 1M tokens)</option>
+          <option value="terra">GPT-6.1 Terra ($1 in, $5 out per 1M tokens)</option>
+          <option value="luna">GPT-6 Luna ($0.10 in, $0.50 out per 1M tokens)</option>
         </select>
       </div>
       <div class="form-group">
-        <label for="tokens">Monthly Tokens (Millions)</label>
-        <input type="number" id="tokens" value="1" step="0.1" min="0">
+        <label for="tokensIn">Tokens you send each month (millions)</label>
+        <input type="number" id="tokensIn" value="3" step="0.1" min="0">
+      </div>
+      <div class="form-group">
+        <label for="tokensOut">Tokens the AI writes back each month (millions)</label>
+        <input type="number" id="tokensOut" value="1" step="0.1" min="0">
       </div>
       <div class="form-group">
         <label for="agents">Number of Autonomous Agents</label>
@@ -90,46 +97,45 @@
       <div class="result-box" id="resultBox">
         <p>Estimated Monthly Cost:</p>
         <div class="result-value" id="resultValue">$0.00</div>
-        <p style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.7;">*Excludes storage and specialized compute. Based on standard API pricing.</p>
+        <p style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.7;">Uses the list prices Anthropic and OpenAI published, read on December 25, 2026. Prices change, so check theirs before you budget. Very long prompts can cost more, and caching or batch discounts are not counted. The $10 per agent for hosting is our own rough guess.</p>
       </div>
     </div>
   </section>
 
   <script>
+    // Dollars per 1M tokens: [sent, written back]. Keep in step with the list above.
+    const PRICES = {
+      opus: [4, 20],
+      sonnet: [2, 10],
+      haiku: [0.1, 0.5],
+      astra: [8, 40],
+      sol: [2, 10],
+      terra: [1, 5],
+      luna: [0.1, 0.5]
+    };
+    const HOSTING_PER_AGENT = 10; // our rough guess, said on the page
+
     function calculateCost() {
       const model = document.getElementById('model').value;
-      const tokensInput = document.getElementById('tokens');
-      const agentsInput = document.getElementById('agents');
       const resultValue = document.getElementById('resultValue');
       const resultBox = document.getElementById('resultBox');
 
-      let tokens = parseFloat(tokensInput.value);
-      let agents = parseInt(agentsInput.value);
-
-      // Handle NaN or empty tokens - default to 0
-      if (isNaN(tokens)) {
-        tokens = 0;
-        tokensInput.value = 0;
+      // Empty, letters or below zero count as 0, and the box shows it
+      function amount(id, parse) {
+        const box = document.getElementById(id);
+        const n = parse(box.value);
+        if (isNaN(n) || n < 0) {
+          box.value = 0;
+          return 0;
+        }
+        return n;
       }
-      // Handle NaN or empty agents - default to 0
-      if (isNaN(agents)) {
-        agents = 0;
-        agentsInput.value = 0;
-      }
+      const tokensIn = amount('tokensIn', parseFloat);
+      const tokensOut = amount('tokensOut', parseFloat);
+      const agents = amount('agents', parseInt);
 
-      // Ensure non-negative
-      tokens = Math.max(0, tokens);
-      agents = Math.max(0, agents);
-
-      let rate = 0;
-      if (model === 'sonnet') rate = 15;
-      if (model === 'opus') rate = 75;
-      if (model === 'gpt4o') rate = 15;
-      if (model === 'gpt4o-mini') rate = 0.15;
-
-      const tokenCost = tokens * rate;
-      const infrastructureCost = agents * 10; // Nominal $10 per agent for infra
-      const total = tokenCost + infrastructureCost;
+      const price = PRICES[model];
+      const total = tokensIn * price[0] + tokensOut * price[1] + agents * HOSTING_PER_AGENT;
 
       resultValue.innerText = '$' + total.toFixed(2);
       resultBox.style.display = 'block';
