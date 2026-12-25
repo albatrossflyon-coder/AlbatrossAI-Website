@@ -6,6 +6,7 @@
 import os
 import re
 import sys
+import subprocess
 import html.parser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -81,11 +82,23 @@ def main():
           "all local links and images exist.")
 
 
+def test_no_dead_links():
+    """Pytest discovers this test; runs the script and asserts exit code and message."""
+    result = subprocess.run([sys.executable, os.path.abspath(__file__)], capture_output=True, text=True)
+    assert result.returncode == 0, f"link check exited nonzero: {result.stdout}{result.stderr}"
+    assert "Link check passed" in result.stdout
+
+
+def test_dead_link_check_fails(tmp_path):
+    """Proves the exit code assertion above matters: a broken link must exit nonzero."""
+    import shutil
+    script = tmp_path / "test_links.py"
+    shutil.copy(os.path.abspath(__file__), script)
+    (tmp_path / "page.html").write_text('<a href="missing.html">x</a>\n', encoding="utf-8")
+    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, cwd=tmp_path)
+    assert result.returncode != 0, "link check should have failed on a broken local link"
+    assert "LINK CHECK FAILED" in result.stdout
+
+
 if __name__ == "__main__":
     main()
-
-def test_no_dead_links():
-    """Pytest discovers this test; runs the script and checks for pass message."""
-    from subprocess import run as _run
-    result = _run([__import__('sys').executable, __file__], capture_output=True, text=True)
-    assert "Link check passed" in result.stdout
