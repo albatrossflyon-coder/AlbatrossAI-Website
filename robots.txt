@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://albatrossai.online/sitemap.xml
