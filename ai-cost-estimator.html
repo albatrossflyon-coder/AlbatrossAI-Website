@@ -46,8 +46,10 @@
       display: none;
     }
     .result-value { font-size: 2rem; font-weight: 800; color: var(--blue); }
+    .helper-note { font-size: 0.85rem; color: #c4c4d6; margin-bottom: 1rem; }
   </style>
 </head>
+
 <body>
 
   <!-- NAV -->
@@ -79,6 +81,17 @@
           <option value="terra">GPT-6.1 Terra ($1 in, $5 out per 1M tokens)</option>
           <option value="luna">GPT-6 Luna ($0.10 in, $0.50 out per 1M tokens)</option>
         </select>
+      </div>
+      <!-- Token helper: jobs x 30 days x words x 4/3, in millions, rounded to 3 decimals. 4 tokens for 3 words is a rule of thumb. -->
+      <div class="form-group helper-section">
+        <p class="helper-note">Optional helper: 4 tokens for 3 words is a rule of thumb.</p>
+        <label for="jobsPerDay">Jobs per day (an email, a chat, a document)</label>
+        <input type="number" id="jobsPerDay" min="0" step="1">
+        <label for="wordsIn">Words the AI reads for each job</label>
+        <input type="number" id="wordsIn" min="0" step="1">
+        <label for="wordsOut">Words it writes for each job</label>
+        <input type="number" id="wordsOut" min="0" step="1">
+        <button type="button" class="btn-primary" onclick="fillTokensFromJobs()">Fill token boxes</button>
       </div>
       <div class="form-group">
         <label for="tokensIn">Tokens you send each month (millions)</label>
@@ -139,6 +152,30 @@
 
       resultValue.innerText = '$' + total.toFixed(2);
       resultBox.style.display = 'block';
+    }
+
+    // Fills the two token boxes from jobs per day and words per job.
+    // 4 tokens for 3 words is a rule of thumb.
+    // Empty, letters or below zero count as 0.
+    function fillTokensFromJobs() {
+      function words(id) {
+        const box = document.getElementById(id);
+        const n = parseFloat(box.value);
+        if (isNaN(n) || n < 0) {
+          box.value = 0;
+          return 0;
+        }
+        return n;
+      }
+      const jobs = words('jobsPerDay');
+      const wordsIn = words('wordsIn');
+      const wordsOut = words('wordsOut');
+
+      const tokensInM = Math.round(jobs * 30 * wordsIn * 4 / 3 / 1000000 * 1000) / 1000;
+      const tokensOutM = Math.round(jobs * 30 * wordsOut * 4 / 3 / 1000000 * 1000) / 1000;
+
+      document.getElementById('tokensIn').value = tokensInM;
+      document.getElementById('tokensOut').value = tokensOutM;
     }
   </script>
 

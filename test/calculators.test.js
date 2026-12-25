@@ -256,6 +256,40 @@ test('Cost: the price shown for every model is the price used', () => {
   });
 });
 
+/* ═══════════════════════════════════════════════════════
+   Cost helper: fill token boxes from jobs per day and words per job
+   ═══════════════════════════════════════════════════════ */
+
+const COST_HELPER_IDS = ['model','tokensIn','tokensOut','agents','jobsPerDay','wordsIn','wordsOut','resultValue','resultBox'];
+
+function fillTokensIs(jobs, wordsIn, wordsOut, wantIn, wantOut) {
+  runPageDirect('fillTokensFromJobs', 'ai-cost-estimator.html', COST_HELPER_IDS,
+    [['jobsPerDay',jobs],['wordsIn',wordsIn],['wordsOut',wordsOut]], {},
+    (els) => {
+      assert.strictEqual(Number(els.tokensIn.value), Number(wantIn));
+      assert.strictEqual(Number(els.tokensOut.value), Number(wantOut));
+    }
+  );
+}
+
+test('Cost helper: 100 jobs/day, 300 words in, 150 out -> 1.2 and 0.6 millions', () => {
+  fillTokensIs('100', '300', '150', '1.2', '0.6');
+});
+
+test('Cost helper: empty boxes give 0', () => {
+  fillTokensIs('', '', '', '0', '0');
+});
+
+test('Cost helper: letters and negative count as 0', () => {
+  fillTokensIs('abc', 'def', '-5', '0', '0');
+});
+
+test('Cost helper: rounds to 3 decimals in millions', () => {
+  // jobs=10, wordsIn=100: 10*30*100*4/3 = 40000 tokens = 0.04M
+  // jobs=10, wordsOut=50: 10*30*50*4/3 = 20000 tokens = 0.02M
+  fillTokensIs('10', '100', '50', '0.04', '0.02');
+});
+
 function testNoNaNInfinityInAllFiles() {
   const files = [
     'ai-cost-estimator.html',
