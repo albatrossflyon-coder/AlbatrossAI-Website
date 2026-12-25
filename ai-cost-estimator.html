@@ -47,6 +47,7 @@
     }
     .result-value { font-size: 2rem; font-weight: 800; color: var(--blue); }
     .helper-note { font-size: 0.85rem; color: #c4c4d6; margin-bottom: 1rem; }
+    .helper-section input { margin-bottom: 1rem; }
   </style>
 </head>
 
@@ -84,7 +85,7 @@
       </div>
       <!-- Token helper: jobs x 30 days x words x 4/3, in millions, rounded to 3 decimals. 4 tokens for 3 words is a rule of thumb. -->
       <div class="form-group helper-section">
-        <p class="helper-note">Optional helper: 4 tokens for 3 words is a rule of thumb.</p>
+        <p class="helper-note">Not sure how many tokens you use? Fill in these three boxes and we will work it out. We count about 4 tokens for every 3 words.</p>
         <label for="jobsPerDay">Jobs per day (an email, a chat, a document)</label>
         <input type="number" id="jobsPerDay" min="0" step="1">
         <label for="wordsIn">Words the AI reads for each job</label>
