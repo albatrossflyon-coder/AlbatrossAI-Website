@@ -886,6 +886,7 @@ body {
   height: 20px;
   vertical-align: middle;
 }
+.contractors-page .ask input[type=checkbox] + label { display: inline; }
 .contractors-page .ask :focus-visible {
   outline: 3px solid #22d3ee;
   outline-offset: 2px;
