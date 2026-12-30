@@ -26,7 +26,7 @@
       <img src="assets/images/Albatross AI logo.webp" alt="Albatross AI Logo" loading="lazy" width="1024" height="1024" onerror="this.onerror=null; this.src=this.src.replace('.webp', '.png')" />
       <span>Albatross AI</span>
     </div>
-    <ul class="nav-links">
+    <ul class="nav-links" id="navLinks">
       <li><a href="#about">About</a></li>
       <li><a href="#services">Services</a></li>
       <li><a href="contractors.html">For Contractors</a></li>
@@ -34,8 +34,8 @@
       <li><a href="#pricing">Pricing</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <button class="nav-cta contact-trigger" onclick="document.getElementById('doorsOverlay').classList.add('open')">Get Started</button>
-    <button class="hamburger" aria-label="Menu">&#9776;</button>
+    <button class="nav-cta contact-trigger">Get Started</button>
+    <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">&#9776;</button>
   </nav>
 
   <!-- HERO -->
@@ -207,12 +207,12 @@
     <div class="container">
       <h2>Ready to <span class="gradient-text">Launch?</span></h2>
       <p>Let's connect. Pick a door.</p>
-      <button class="btn-primary contact-trigger" onclick="document.getElementById('doorsOverlay').classList.add('open')">Get In Touch</button>
+      <button class="btn-primary contact-trigger">Get In Touch</button>
     </div>
   </section>
 
   <!-- DOORS MODAL -->
-  <div class="doors-overlay" id="doorsOverlay">
+  <div class="doors-overlay" id="doorsOverlay" role="dialog" aria-modal="true" aria-label="Contact Chris">
     <div class="doors-container">
       <div class="door door-left">
         <a href="https://www.linkedin.com/in/chris-brown-2327a73b1/" target="_blank" class="door-link">
@@ -256,7 +256,7 @@
           <small>(832) 996-9554</small>
         </a>
       </div>
-      <button class="doors-close" id="doorsClose">&#10005;</button>
+      <button class="doors-close" id="doorsClose" aria-label="Close">&#10005;</button>
     </div>
   </div>
 

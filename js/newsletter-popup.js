@@ -8,6 +8,11 @@ const POPUP_EMAIL = 'albatrossai.online@gmail.com';
 const POPUP_DELAY = 12000; // show after 12 seconds
 const FORM_ACTION = `https://formsubmit.co/${POPUP_EMAIL}`;
 
+// Did the sign-up work? json is null when the answer was not JSON.
+function signupWorked(ok, json) {
+  return ok && !(json && String(json.success) === 'false');
+}
+
 // Don't show again this session
 if (!sessionStorage.getItem('nlPopupShown')) {
 
@@ -88,6 +93,8 @@ if (!sessionStorage.getItem('nlPopupShown')) {
       transition: opacity 0.2s;
     }
     #nl-form button:hover { opacity: 0.85; }
+    #nl-form button:disabled { opacity: 0.6; cursor: default; }
+    #nl-box #nl-error { margin: 0; opacity: 1; color: #ff9c9c; }
     #nl-skip {
       margin-top: 0.75rem;
       font-size: 0.8rem;
@@ -120,9 +127,10 @@ if (!sessionStorage.getItem('nlPopupShown')) {
         <input type="hidden" name="_subject" value="New Albatross AI Subscriber!">
         <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_template" value="table">
-        <input type="text" name="name" placeholder="Your name" required autocomplete="name">
-        <input type="email" name="email" placeholder="Your email address" required autocomplete="email">
+        <input type="text" name="name" placeholder="Your name" required autocomplete="name" aria-label="Your name">
+        <input type="email" name="email" placeholder="Your email address" required autocomplete="email" aria-label="Your email address">
         <button type="submit">Get Free Updates →</button>
+        <p id="nl-error" role="alert" hidden></p>
       </form>
       <div id="nl-success">
         <div class="nl-check">✅</div>
@@ -155,8 +163,23 @@ if (!sessionStorage.getItem('nlPopupShown')) {
   document.getElementById('nl-form').addEventListener('submit', function(e) {
     e.preventDefault();
     const data = new FormData(this);
+    const button = this.querySelector('button[type="submit"]');
+    const error = document.getElementById('nl-error');
+    const label = button.textContent;
+    error.hidden = true;
+    error.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Sending...';
     fetch(this.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
-      .then(() => {
+      .then(r => r.json().catch(() => null).then(json => signupWorked(r.ok, json)))
+      .then(worked => {
+        if (!worked) {
+          button.disabled = false;
+          button.textContent = label;
+          error.hidden = false;
+          error.textContent = 'That did not go through. Please try again, or write to albatrossaionline@gmail.com.';
+          return;
+        }
         document.getElementById('nl-form').style.display = 'none';
         document.getElementById('nl-skip').style.display = 'none';
         document.getElementById('nl-success').style.display = 'block';

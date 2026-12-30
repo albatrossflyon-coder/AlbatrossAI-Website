@@ -6,13 +6,15 @@
 const hamburger = document.querySelector('.hamburger');
 const navLinks = document.querySelector('.nav-links');
 
-hamburger?.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-});
+function setMenu(open) {
+  navLinks.classList.toggle('open', open);
+  hamburger?.setAttribute('aria-expanded', String(open));
+}
+hamburger?.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
 
 // Close nav on link click (mobile)
 navLinks?.querySelectorAll('a').forEach(link => {
-  link.addEventListener('click', () => navLinks.classList.remove('open'));
+  link.addEventListener('click', () => setMenu(false));
 });
 
 // Contact form handler
@@ -32,10 +34,18 @@ form?.addEventListener('submit', (e) => {
 // Doors modal
 const doorsOverlay  = document.getElementById('doorsOverlay');
 const doorsClose    = document.getElementById('doorsClose');
-const contactTrigger = document.querySelector('.contact-trigger');
+let doorsOpener = null; // gets the focus back when the window closes
 
-function openDoors()  { doorsOverlay.classList.add('open'); }
-function closeDoors() { doorsOverlay.classList.remove('open'); }
+function openDoors(e) {
+  doorsOpener = e.currentTarget;
+  doorsOverlay.classList.add('open');
+  doorsOverlay.querySelector('a').focus();
+}
+function closeDoors() {
+  doorsOverlay.classList.remove('open');
+  // A link in the closed phone menu cannot take the focus, the menu button can
+  (doorsOpener?.offsetParent ? doorsOpener : hamburger)?.focus();
+}
 
 document.querySelectorAll('.contact-trigger').forEach(btn => btn.addEventListener('click', openDoors));
 doorsClose?.addEventListener('click', closeDoors);
@@ -44,7 +54,7 @@ doorsClose?.addEventListener('click', closeDoors);
 document.querySelectorAll('a[href="#contact"]').forEach(a => {
   a.addEventListener('click', (e) => {
     e.preventDefault();
-    openDoors();
+    openDoors(e);
   });
 });
 
@@ -52,12 +62,17 @@ document.querySelectorAll('a[href="#contact"]').forEach(a => {
 doorsOverlay?.addEventListener('click', (e) => {
   if (e.target === doorsOverlay) closeDoors();
 });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && doorsOverlay?.classList.contains('open')) closeDoors();
+});
 
+// People who ask their computer for less motion get still pictures
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Wallpaper crossfade slideshow
 const slide1 = document.querySelector('.wp-slide-1');
 const slide2 = document.querySelector('.wp-slide-2');
-if (slide1 && slide2) {
+if (slide1 && slide2 && !lessMotion) {
   let showing1 = true;
   setInterval(() => {
     showing1 = !showing1;
@@ -75,7 +90,7 @@ const observer = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.1 });
 
-document.querySelectorAll('.card, .service-item, .gallery-grid img').forEach(el => {
+if (!lessMotion) document.querySelectorAll('.card, .service-item, .gallery-grid img').forEach(el => {
   el.classList.add('fade-in');
   observer.observe(el);
 });

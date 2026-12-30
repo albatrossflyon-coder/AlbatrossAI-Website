@@ -525,10 +525,13 @@ body {
   backdrop-filter: blur(8px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  visibility: hidden; /* closed: the Tab key must not land on its links */
+  transition: opacity 0.4s ease, visibility 0.4s;
 }
 .doors-overlay.open {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease, visibility 0s;
   pointer-events: all;
 }
 
@@ -930,4 +933,21 @@ body {
   .contractors-page .hero { padding: 3rem 1rem; }
   .contractors-page .about { padding: 3rem 1rem; }
   .contractors-page .pricing { padding: 3rem 1rem; }
+}
+
+/* People who ask for less motion: no endless animations */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::before,
+  .btn-secondary::before,
+  .navbar::after,
+  .nav-cta::before,
+  .hero-img-wrapper img,
+  .scan-line,
+  .glow-ring,
+  .card::before,
+  .service-item::before,
+  .rainbow-border-anim,
+  .door-link::before {
+    animation: none;
+  }
 }
