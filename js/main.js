@@ -17,20 +17,6 @@ navLinks?.querySelectorAll('a').forEach(link => {
   link.addEventListener('click', () => setMenu(false));
 });
 
-// Contact form handler
-const form = document.querySelector('.contact-form');
-form?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const btn = form.querySelector('button[type="submit"]');
-  btn.textContent = 'Message Sent!';
-  btn.style.background = '#00cc77';
-  form.reset();
-  setTimeout(() => {
-    btn.textContent = 'Send Message';
-    btn.style.background = '';
-  }, 3000);
-});
-
 // Doors modal
 const doorsOverlay  = document.getElementById('doorsOverlay');
 const doorsClose    = document.getElementById('doorsClose');

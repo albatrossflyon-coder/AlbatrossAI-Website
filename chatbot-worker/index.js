@@ -1,4 +1,4 @@
-// Builder Buddy on Cloudflare Workers. Same requests and answers as chatbot/server.py.
+// Builder Buddy on Cloudflare Workers.
 // AI is Cloudflare Workers AI (binding "AI"), storage is D1 (binding "DB").
 import { SYSTEM_PROMPT } from './prompt.js';
 import { ACCESS_PAGE } from './page.js';

@@ -24,8 +24,12 @@ A static HTML/CSS site plus a set of free lead-generation tools aimed at contrac
 - `prompt-efficiency-scorer.html` — scores how efficiently a prompt is written
 - `resume-readiness-checker.html` — resume readiness checker
 
-### Chatbot backend (`chatbot/`)
-A small Python server (`server.py`) deployed to Fly.io (`fly.toml`), storing captured leads in `leads.db`.
+- `contractors.html`: the offer for contractors
+- `security-checkup.html` and `security-checkup-request.html`: the security checkup offer and its request form
+- `free-universe.html`: the Free Universe offer, not linked yet
+
+### Chatbot (Builder Buddy)
+The chat box on the site is in `chatbot/`. The part that answers is a Cloudflare Worker in `chatbot-worker/`, which keeps leads in a D1 database.
 
 ## Hosting
 
@@ -33,7 +37,6 @@ Live on IONOS at [albatrossai.online](https://albatrossai.online); GitHub Pages 
 
 ## Pending
 - [ ] Add social follow links (LinkedIn, YouTube, Facebook, X, Threads)
-- [ ] Add Builder Buddy widget or link
 
 ## Author
 
